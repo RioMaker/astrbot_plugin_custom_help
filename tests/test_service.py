@@ -2,8 +2,11 @@ from __future__ import annotations
 
 import json
 from copy import deepcopy
+from io import BytesIO
 
 import pytest
+from conftest import PLUGIN_DIR, load_module
+from PIL import Image
 
 
 def group(state, platform, group_id):
@@ -311,3 +314,72 @@ def test_failed_stock_body_upgrade_keeps_original_saved_configuration(
     with pytest.raises(OSError):
         service_module.HelpService(tmp_path / "data", catalog_path)
     assert service.path.read_bytes() == persisted
+
+
+def test_real_catalog_ganzhi_upgrade_refreshes_stock_body(service_module, tmp_path):
+    real_catalog = PLUGIN_DIR / "help_catalog.json"
+    catalog = json.loads(real_catalog.read_text(encoding="utf-8"))
+    ganzhi = next(p for p in catalog["plugins"] if p["id"] == "astrbot_plugin_ganzhi")
+    assert ganzhi["version"] == "0.5.0"
+    assert ganzhi["previous_bodies"]
+
+    initial = service_module.HelpService(tmp_path / "data", real_catalog)
+    state = initial.snapshot()
+    state.pop("catalog")
+    old_body = ganzhi["previous_bodies"][0]
+    next(
+        item
+        for item in state["default_profile"]["items"]
+        if item["id"] == "astrbot_plugin_ganzhi"
+    )["body"] = old_body
+
+    stock_profile = deepcopy(state["default_profile"])
+    edited_profile = deepcopy(state["default_profile"])
+    next(
+        item
+        for item in edited_profile["items"]
+        if item["id"] == "astrbot_plugin_ganzhi"
+    )["body"] = "本群手写八字说明"
+    state["templates"] = [
+        {"id": "stock", "name": "未改模板", "profile": stock_profile},
+        {"id": "edited", "name": "手改模板", "profile": edited_profile},
+    ]
+    initial.path.write_text(
+        json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+
+    reloaded = service_module.HelpService(tmp_path / "data", real_catalog)
+    updated = reloaded.snapshot()
+    default_ganzhi = next(
+        item
+        for item in updated["default_profile"]["items"]
+        if item["id"] == "astrbot_plugin_ganzhi"
+    )
+    stock_ganzhi = next(
+        item
+        for item in updated["templates"][0]["profile"]["items"]
+        if item["id"] == "astrbot_plugin_ganzhi"
+    )
+    edited_ganzhi = next(
+        item
+        for item in updated["templates"][1]["profile"]["items"]
+        if item["id"] == "astrbot_plugin_ganzhi"
+    )
+    assert default_ganzhi["body"] == ganzhi["body"]
+    assert stock_ganzhi["body"] == ganzhi["body"]
+    for token in ("/八字", "/八字 大运", "/八字 今年", "/八字 今日"):
+        assert token in default_ganzhi["body"]
+    assert edited_ganzhi["body"] == "本群手写八字说明"
+
+    persisted = initial.path.read_bytes()
+    again = service_module.HelpService(tmp_path / "data", real_catalog)
+    assert again.snapshot() == updated
+    assert initial.path.read_bytes() == persisted
+
+    renderer = load_module("help_render")
+    images = renderer.render_help(updated["default_profile"])
+    assert len(images) == 1
+    with Image.open(BytesIO(images[0])) as image:
+        assert image.format == "PNG"
+        assert image.width == renderer.WIDTH
+        assert 0 < image.height <= renderer.MAX_IMAGE_HEIGHT

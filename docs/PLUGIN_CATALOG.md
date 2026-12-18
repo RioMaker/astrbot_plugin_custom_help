@@ -1,6 +1,6 @@
 # 插件帮助内容来源与范围
 
-全库核对日期：2026-11-06；生图说明于 2026-11-10 更新至本地 v0.3.8。说明库来自当前工作区上一级目录中的插件元数据、README 和实际指令入口；不扫描或导入其他插件的 Python 模块。
+全库核对日期：2026-11-06；生图说明于 2026-11-10 更新至本地 v0.3.8；干支/八字说明于 2026-12-18 更新至本地 v0.5.0。说明库来自当前工作区上一级目录中的插件元数据、README 和实际指令入口；不扫描或导入其他插件的 Python 模块。
 
 ## 范围与版本
 
@@ -27,7 +27,7 @@
 | 六爻起卦 | `astrbot_plugin_liuyao` | 0.33.3 | 启用 0.33.2 | 开启 | [元数据](../../astrbot_plugin_liuyao/metadata.yaml)、[说明](../../astrbot_plugin_liuyao/README.md)、[指令源码](../../astrbot_plugin_liuyao/main.py) |
 | 五行数字卦 | `wuxing_num` | v1.7.0 | 启用 v1.7.0 | 开启 | [元数据](../../astrbot_plugin_wuxing_num/metadata.yaml)、[说明](../../astrbot_plugin_wuxing_num/README.md)、[指令源码](../../astrbot_plugin_wuxing_num/main.py) |
 | 紫微斗数排盘 | `astrbot_plugin_ziwei` | 2.3.3 | 启用 2.3.1 | 开启 | [元数据](../../astrbot_plugin_ziwei/metadata.yaml)、[说明](../../astrbot_plugin_ziwei/README.md)、[指令源码](../../astrbot_plugin_ziwei/main.py) |
-| 干支纪时 | `astrbot_plugin_ganzhi` | 0.3.0 | 启用 0.3.0 | 开启 | [元数据](../../astrbot_plugin_ganzhi/metadata.yaml)、[说明](../../astrbot_plugin_ganzhi/README.md)、[指令源码](../../astrbot_plugin_ganzhi/main.py) |
+| 八字 · 干支纪时 | `astrbot_plugin_ganzhi` | 0.5.0 | 启用 0.3.0 | 开启 | [元数据](../../astrbot_plugin_ganzhi/metadata.yaml)、[说明](../../astrbot_plugin_ganzhi/README.md)、[指令源码](../../astrbot_plugin_ganzhi/main.py) |
 | AI 生图与动图 | `astrbot_plugin_img_gener` | 0.3.8 | 启用 0.3.3 | 开启 | [元数据](../../astrbot_plugin_img_gener/metadata.yaml)、[说明](../../astrbot_plugin_img_gener/README.md)、[指令源码](../../astrbot_plugin_img_gener/main.py) |
 | 思考气泡 | `astrbot_plugin_think_bubble` | 1.2.0 | 启用 1.2.0 | 开启 | [元数据](../../astrbot_plugin_think_bubble/metadata.yaml)、[说明](../../astrbot_plugin_think_bubble/README.md)、[指令源码](../../astrbot_plugin_think_bubble/main.py) |
 | 投喂与赞助 | `astrbot_plugin_feed` | 0.3.0 | 启用 0.3.0 | 开启 | [元数据](../../astrbot_plugin_feed/metadata.yaml)、[说明](../../astrbot_plugin_feed/README.md)、[指令源码](../../astrbot_plugin_feed/main.py) |
@@ -122,19 +122,21 @@ AI 取根气按本群配置限次；明确手动填写水、火、木、金、�
 须在已开启的群内使用；群主、群管理员或 AstrBot 管理员可用 /紫微 开启、/紫微 关闭，/紫微 状态 查看开关。当前版本不提供 AI 看盘。
 ```
 
-### 干支纪时
+### 八字 · 干支纪时
 
-当前四柱、个人日运、生日绑定与群日报。
+子平八字排盘、原局与岁运评分、当前四柱、生辰绑定与群日报。
 
 ```text
-/干支：查看当前四柱图片；已绑定时附个人日运与时辰宜忌。
-/干支 辛巳：临时按日柱查看；也可填写单个日主，如 /干支 辛。
-/干支 20010319：临时按阳历生日查看（虚构示例）。
-/干支 绑定 20010319：绑定阳历生日；/干支 绑定 辛巳：直接绑定日柱。
-/干支 我的：查看绑定信息；/干支 解绑：删除绑定。
-/干支 help：完整帮助。
-/干支日报 状态：查看本群日报；群主、群管理员或 AstrBot 管理员可用 /干支日报 开、/干支日报 关 设置订阅。
-生日只接受阳历；临时查询不覆盖绑定。
+/八字：查看大字版帮助图；/八字 help：完整文字帮助。
+/八字 绑定 199012031030 男：绑定阳历生辰并生成原局五行流通图（虚构示例，也可仅填日期或 /八字 绑定 辛巳）。
+/八字 200108231230：临时专业排盘（四柱流通、藏干、大运与当前大运十年流年，不含评分）。
+/八字 评分：原局综合与六维评分；支持他人八字，如 /八字 评分 20031201（缺时辰按三柱并提示准度下降）。
+/八字 大运：当前大运评分与本步十年流年；/八字 今年 或 /八字 2026：当年流年与大运对比评分。
+/八字 今日：今日综合与六维运势评分及宜忌。
+/八字 此刻：查看当前时刻四柱与个人日运；/八字 辛巳 或 /八字 辛：临时按日柱/日主查看。
+/八字 我的：查看绑定摘要（不显示完整生日）；/八字 解绑：删除绑定。
+/八字日报 状态：查看本群日报；群主、群管理员或 AstrBot 管理员可用 /八字日报 开、/八字日报 关 设置订阅。
+/干支、/干支日报 与 /八字、/八字日报 完全等效；生日只接受阳历，临时查询不覆盖绑定。
 ```
 
 ### AI 生图与动图
